@@ -17,7 +17,7 @@ prints the abridged "reading diff" plus a one-line summary.
 Architecture facts (from source, verified 2026-08-06):
 
 - **Edit-plan design, not diff rewriting.** The model emits an edit plan of
-  elisions (`meat/editplan.go`) that is applied to the *real* diff locally and
+  elisions (`meat/editplan.go`) that is applied to the _real_ diff locally and
   validated against it. The model never fabricates diff text. This mirrors
   Codiff's own "validate and repair the walkthrough against the live diff"
   philosophy — the two designs are highly compatible.
@@ -117,13 +117,13 @@ leads from reading `~/.agents/skills/codiff/scripts/open-codiff.mjs`:
   already open in another state; stale `~/.codiff/window-state.json`;
   `CODIFF_COMMAND` env unset where expected.
 - Repro attempt: `CODIFF_COMMAND=$(which codiff) node
-  ~/.agents/skills/codiff/scripts/open-codiff.mjs --guide` vs the plain call,
+~/.agents/skills/codiff/scripts/open-codiff.mjs --guide` vs the plain call,
   from inside an agent session.
 
 ## First session checklist
 
 1. Read repo `AGENTS.md` and `CONTRIBUTING.md`; get `pnpm install`, `vp check
-   --fix`, `vpr build`, and the dev app running.
+--fix`, `vpr build`, and the dev app running.
 2. Install meat (`go install meat.dev/cmd/meat@latest`), set an API key, run
    `meat -json` on a real commit and study the JSON shape — the schema above
    is inferred from source, not yet observed.
