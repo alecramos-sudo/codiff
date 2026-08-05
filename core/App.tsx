@@ -335,6 +335,7 @@ export default function App() {
   });
   const { loadReadingDiff, readingDiff, readingDiffError, readingDiffLoading } = useAppReadingDiff({
     isReadingModeActive: sidebarMode === 'reading',
+    settingsKey: `${preferences.meat.model}:${preferences.meat.binaryPath}`,
     state,
     stateRef,
   });
@@ -2035,6 +2036,7 @@ export default function App() {
             loading={readingDiffLoading}
             readingDiff={readingDiff}
             reviewProps={commonReviewProps}
+            scrollTarget={scrollTarget}
             state={state}
           />
         ) : visibleFiles.length === 0 ? (

@@ -5,19 +5,22 @@ import type { ReadingDiff, RepositoryState } from '../../types.ts';
 
 type UseAppReadingDiffOptions = {
   isReadingModeActive: boolean;
+  settingsKey: string;
   state: RepositoryState | null;
   stateRef: RefObject<RepositoryState | null>;
 };
 
 /**
  * A repository state identity that survives in-place section loads. The reading
- * diff only has to be discarded when the underlying diff itself changed.
+ * diff only has to be discarded when the underlying diff itself changed, or
+ * when a result-affecting meat setting (model, binary) changed.
  */
-const getReadingStateKey = (state: RepositoryState | null) =>
-  state ? `${state.root}:${getSourceKey(state.source)}:${state.generatedAt}` : '';
+const getReadingStateKey = (state: RepositoryState | null, settingsKey: string) =>
+  state ? `${state.root}:${getSourceKey(state.source)}:${state.generatedAt}:${settingsKey}` : '';
 
 export function useAppReadingDiff({
   isReadingModeActive,
+  settingsKey,
   state,
   stateRef,
 }: UseAppReadingDiffOptions) {
@@ -25,7 +28,7 @@ export function useAppReadingDiff({
   const [readingDiffError, setReadingDiffError] = useState<ReadingDiffError | null>(null);
   const [readingDiffLoading, setReadingDiffLoading] = useState(false);
   const readingDiffRequestRef = useRef(0);
-  const readingStateKey = getReadingStateKey(state);
+  const readingStateKey = getReadingStateKey(state, settingsKey);
   const readingStateKeyRef = useRef(readingStateKey);
   const loadedStateKeyRef = useRef<string | null>(null);
 
@@ -64,6 +67,9 @@ export function useAppReadingDiff({
           if (result.status === 'ready') {
             setReadingDiff(result.readingDiff);
           } else {
+            // Leave the state retryable: switching back into reading mode (or
+            // toggling it) requests again after a timeout or a fixed setup.
+            loadedStateKeyRef.current = null;
             setReadingDiffError(result);
           }
         })
@@ -72,6 +78,7 @@ export function useAppReadingDiff({
             return;
           }
 
+          loadedStateKeyRef.current = null;
           setReadingDiffError({
             reason: error instanceof Error ? error.message : String(error),
             status: 'unavailable',
@@ -103,7 +110,7 @@ export function useAppReadingDiff({
     }
 
     loadReadingDiff(state.source);
-  }, [isReadingModeActive, loadReadingDiff, state]);
+  }, [isReadingModeActive, loadReadingDiff, readingStateKey, state]);
 
   return {
     loadReadingDiff,

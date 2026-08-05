@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
+import type { ReviewScrollTarget } from '../../../lib/app-types.ts';
 import type { ChangedFile } from '../../../types.ts';
 import { ReviewCodeView, type ReviewDiffBlock } from '../ReviewCodeView.tsx';
-import type { WalkthroughBlockScrollTarget } from './NarrativeWalkthroughView.tsx';
 
 const emptyFiles: ReadonlyArray<ChangedFile> = [];
 const emptyPaths = new Set<string>();
@@ -41,7 +41,7 @@ export function WalkthroughDiffSurface({
   forceExpandedPaths?: ReadonlySet<string>;
   onActiveBlockChange: (blockId: string) => void;
   reviewProps: WalkthroughReviewProps;
-  scrollTarget: WalkthroughBlockScrollTarget | null;
+  scrollTarget: ReviewScrollTarget | null;
   sourceDescriptionActions?: ReviewCodeViewProps['sourceDescriptionActions'];
   sourceDescriptionFooter?: ReviewCodeViewProps['sourceDescriptionFooter'];
 }) {

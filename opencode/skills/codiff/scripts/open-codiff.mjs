@@ -228,7 +228,14 @@ if (rawArgs[0] === '--resolve-plan-comments') {
     process.exit(1);
   }
   const require = createRequire(import.meta.url);
-  const { resolvePlanReviewThreadsAtPath } = require(join(codiffRoot, 'electron/plan-review.cjs'));
+  const planReviewPath = join(getResourceRoot() ?? codiffRoot, 'electron/plan-review.cjs');
+  if (!existsSync(planReviewPath)) {
+    process.stderr.write(
+      'open-codiff: could not locate electron/plan-review.cjs in a Codiff installation. Install the Codiff app or set CODIFF_COMMAND to its bundled CLI.\n',
+    );
+    process.exit(1);
+  }
+  const { resolvePlanReviewThreadsAtPath } = require(planReviewPath);
   try {
     const { missingIds, resolvedIds } = await resolvePlanReviewThreadsAtPath(
       reviewPath,

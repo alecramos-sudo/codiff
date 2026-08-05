@@ -57,7 +57,7 @@ test('splits a reading diff into one synthetic changed file per file', () => {
 
   expect(files.map((file) => file.path)).toEqual(['core/lib/diff.ts', 'docs/notes.md']);
   expect(files[0].sections).toHaveLength(1);
-  expect(files[0].sections[0].id).toBe('core/lib/diff.ts:reading');
+  expect(files[0].sections[0].id).toBe('core/lib/diff.ts:reading:0');
   expect(files[0].sections[0].patch).toContain('@@ -120,24 +120,31 @@');
   expect(files[0].sections[0].patch).toContain('+  ...');
   expect(files[0].sections[0].patch).not.toContain('docs/notes.md');
@@ -89,6 +89,26 @@ test('keeps reading diff sections from loading real file contents', () => {
   expect(file.sections[0].summary?.canLoad).toBe(false);
   expect(file.sections[0].newFile).toBe(undefined);
   expect(file.sections[0].oldFile).toBe(undefined);
+});
+
+test('keeps same-path blocks distinct for staged plus unstaged changes', () => {
+  // The same file abridged twice with equal-length patches — ids and
+  // fingerprints must still be unique or the renderer caches collide.
+  const block = `diff --git a/src/app.ts b/src/app.ts
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,4 +1,4 @@
++  ...
+`;
+  const files = parseReadingDiffFiles({ ...readingDiff, smartDiff: `${block}${block}` }, state);
+
+  expect(files).toHaveLength(2);
+  expect(files.map((file) => file.path)).toEqual(['src/app.ts', 'src/app.ts']);
+  expect(files[0].sections[0].id).not.toBe(files[1].sections[0].id);
+  expect(files[0].fingerprint).not.toBe(files[1].fingerprint);
+  expect(files[0].sections[0].summary?.fingerprint).not.toBe(
+    files[1].sections[0].summary?.fingerprint,
+  );
 });
 
 test('reads quoted and renamed paths out of the diff header', () => {

@@ -63,12 +63,14 @@ const stripGitDiffPrefix = (path: string) =>
   path.startsWith('a/') || path.startsWith('b/') ? path.slice(2) : path;
 
 /**
- * A patch-length + path signature. The parsed-diff cache is keyed by the file
- * fingerprint and the section id, so a reading-diff file must never reuse the
- * fingerprint of the full-diff file it abridges.
+ * A block-index + patch-length + path signature. The parsed-diff cache is keyed
+ * by the file fingerprint and the section id, so a reading-diff file must never
+ * reuse the fingerprint of the full-diff file it abridges — and a path that
+ * appears twice in the smart diff (staged plus unstaged changes) must not reuse
+ * the signature of its sibling block.
  */
-const readingSignature = (path: string, patch: string) =>
-  `reading:${patch.length}:${path.length}:${path}`;
+const readingSignature = (index: number, path: string, patch: string) =>
+  `reading:${index}:${patch.length}:${path.length}:${path}`;
 
 /**
  * Split a meat `smartDiff` into one synthetic `ChangedFile` per file so the
@@ -110,10 +112,10 @@ export const parseReadingDiffFiles = (
     }
 
     const changedFile = filesByPath.get(path);
-    const signature = readingSignature(path, patch);
+    const signature = readingSignature(index, path, patch);
     const section: DiffSection = {
       binary: false,
-      id: `${path}:reading`,
+      id: `${path}:reading:${index}`,
       kind: changedFile?.sections[0]?.kind ?? 'commit',
       loadState: 'ready',
       patch,

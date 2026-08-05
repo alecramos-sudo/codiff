@@ -1,6 +1,6 @@
 import { BookOpenTextIcon as BookOpenText } from '@phosphor-icons/react/BookOpenText';
 import { useMemo, type ComponentProps } from 'react';
-import type { ReadingDiffError } from '../../lib/app-types.ts';
+import type { ReadingDiffError, ReviewScrollTarget } from '../../lib/app-types.ts';
 import { parseReadingDiffFiles } from '../../lib/reading-diff.ts';
 import type { ReadingDiff, RepositoryState } from '../../types.ts';
 import type { ReviewDiffBlock } from './ReviewCodeView.tsx';
@@ -21,12 +21,14 @@ export function ReadingDiffView({
   loading,
   readingDiff,
   reviewProps,
+  scrollTarget,
   state,
 }: {
   error: ReadingDiffError | null;
   loading: boolean;
   readingDiff: ReadingDiff | null;
   reviewProps: ComponentProps<typeof WalkthroughDiffSurface>['reviewProps'];
+  scrollTarget: ReviewScrollTarget | null;
   state: RepositoryState;
 }) {
   const files = useMemo(
@@ -58,7 +60,7 @@ export function ReadingDiffView({
             },
             ...files.map((file) => ({
               file,
-              id: `reading:${file.path}`,
+              id: `reading:${file.sections[0].id}`,
             })),
           ]
         : [],
@@ -99,7 +101,7 @@ export function ReadingDiffView({
       blocks={blocks}
       onActiveBlockChange={ignoreActiveBlockChange}
       reviewProps={readingReviewProps}
-      scrollTarget={null}
+      scrollTarget={scrollTarget}
     />
   );
 }
