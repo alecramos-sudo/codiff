@@ -622,6 +622,30 @@ export type NarrativeWalkthroughRequestOptions = {
   previousWalkthrough?: NarrativeWalkthrough;
 };
 
+/**
+ * An abridged "reading diff" produced by the meat CLI: the diff minus
+ * everything not worth reading, plus the manifest of what was elided.
+ */
+export type ReadingDiff = {
+  /** Honest elision manifest, e.g. "kept 52/66 changed lines in 3/7 files". */
+  elision: string;
+  generatedAt: number;
+  /** Unified diff text keeping the original line numbers of the full diff. */
+  smartDiff: string;
+  summary: string;
+};
+
+export type ReadingDiffResult =
+  | {
+      readingDiff: ReadingDiff;
+      status: 'ready';
+    }
+  | {
+      code?: string;
+      reason: string;
+      status: 'unavailable';
+    };
+
 /** Commit the selected files from a walkthrough's staging set. */
 export type WalkthroughCommitRequest = {
   /** Body of the commit message (everything after the subject line). */

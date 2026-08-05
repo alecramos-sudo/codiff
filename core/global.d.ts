@@ -17,6 +17,7 @@ import type {
   OpenReviewSourceKind,
   PlanHandoffStatus,
   PlanReview,
+  ReadingDiffResult,
   RepositoryHistory,
   RepositoryState,
   ReviewAssistantRequest,
@@ -69,6 +70,7 @@ declare global {
       ) => Promise<NarrativeWalkthroughResult>;
       getPlanReview: () => Promise<PlanReview | null>;
       getPreferences: () => Promise<CodiffPreferences>;
+      getReadingDiff: (source?: ReviewSource) => Promise<ReadingDiffResult>;
       getRepositoryHistory: (limit?: number, source?: ReviewSource) => Promise<RepositoryHistory>;
       getRepositoryState: (source?: ReviewSource) => Promise<RepositoryState>;
       getTerminalHelperStatus: () => Promise<TerminalHelperStatus>;

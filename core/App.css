@@ -1607,6 +1607,54 @@ html[data-codiff-platform='darwin'] .sidebar {
   padding: 2px 4px;
 }
 
+/* Reading mode: meat's abridged diff, introduced by its elision manifest so the
+   reader always knows how much of the diff is missing. */
+.reading-diff-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px auto 0;
+  max-width: 820px;
+  padding: 0 24px;
+  width: 100%;
+}
+
+.reading-diff-title {
+  align-items: center;
+  color: var(--text);
+  display: flex;
+  font: 13px/1.35 var(--font-sans);
+  gap: 8px;
+}
+
+.reading-diff-title strong {
+  font-weight: 700;
+}
+
+.reading-diff-elision {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.reading-diff-summary {
+  color: var(--text);
+  font: 13px/1.45 var(--font-sans);
+  margin: 0;
+}
+
+.reading-diff-hint {
+  color: var(--muted);
+  font: 12px/1.45 var(--font-sans);
+  margin: 0;
+}
+
+.reading-diff-reason {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .review {
   background: var(--app-bg);
   display: flex;

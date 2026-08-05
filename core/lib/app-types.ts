@@ -7,10 +7,13 @@ import type {
   NarrativeWalkthroughResult,
   PullRequestCodeQualityFinding,
   PullRequestExistingReviewComment,
+  ReadingDiffResult,
   ReviewSource,
 } from '../types.ts';
 
 export type WalkthroughError = Extract<NarrativeWalkthroughResult, { status: 'unavailable' }>;
+
+export type ReadingDiffError = Extract<ReadingDiffResult, { status: 'unavailable' }>;
 
 export type ReviewCommentAnnotationMetadata = {
   commentIds: ReadonlyArray<string>;
@@ -119,7 +122,7 @@ export type ReviewComment = {
   url?: string;
 };
 
-export type SidebarMode = 'tree' | 'walkthrough' | 'history';
+export type SidebarMode = 'tree' | 'walkthrough' | 'reading' | 'history';
 
 export type PullRequestSource = Extract<ReviewSource, { type: 'pull-request' }>;
 

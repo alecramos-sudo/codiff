@@ -200,6 +200,7 @@ const createCodiffMock = (overrides: Partial<Window['codiff']> = {}): Window['co
     diffStyle: 'split' as const,
     editorCommand: '',
     lastRepositoryPath: '/repo',
+    meat: defaultSettings.meat,
     openAIModel: defaultSettings.openAIModel,
     opencodeModel: defaultSettings.opencodeModel,
     piModel: defaultSettings.piModel,
@@ -209,6 +210,10 @@ const createCodiffMock = (overrides: Partial<Window['codiff']> = {}): Window['co
     theme: 'system' as const,
     walkthroughPrompt: defaultSettings.walkthroughPrompt,
     wordWrap: false,
+  })),
+  getReadingDiff: vi.fn(async () => ({
+    reason: 'Unavailable in tests.',
+    status: 'unavailable' as const,
   })),
   getRepositoryHistory: vi.fn(async () => ({
     entries: [],
@@ -443,7 +448,12 @@ test('stale persisted collapsed sidebar state does not hide the sidebar on launc
 
   const topBar = app.container.querySelector('.review-top-bar');
   const modes = topBar?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [];
-  expect([...modes].map((mode) => mode.textContent)).toEqual(['Walkthrough', 'Tree', 'History']);
+  expect([...modes].map((mode) => mode.textContent)).toEqual([
+    'Walkthrough',
+    'Reading',
+    'Tree',
+    'History',
+  ]);
   const sidebarToggle = topBar?.querySelector<HTMLButtonElement>('.sidebar-toggle-button');
   await act(async () => sidebarToggle?.click());
   expect(app.container.querySelector('.app-shell')?.classList.contains('sidebar-collapsed')).toBe(

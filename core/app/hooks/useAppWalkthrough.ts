@@ -225,6 +225,13 @@ export function useAppWalkthrough({
         return;
       }
 
+      // Reading mode abridges the current diff lazily; `useAppReadingDiff`
+      // starts the request as soon as the mode becomes active.
+      if (mode === 'reading') {
+        setSidebarMode('reading');
+        return;
+      }
+
       setSidebarMode('walkthrough');
       setWalkthroughUnread(false);
       if (narrativeWalkthrough || walkthroughError || walkthroughLoading || !state) {

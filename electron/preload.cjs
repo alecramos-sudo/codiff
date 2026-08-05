@@ -33,6 +33,7 @@ const codiff = {
   getLaunchOptions: () => ipcRenderer.invoke('codiff:getLaunchOptions'),
   getMarkdownDocument: (request) => ipcRenderer.invoke('codiff:getMarkdownDocument', request),
   getPreferences: () => ipcRenderer.invoke('codiff:getPreferences'),
+  getReadingDiff: (source) => ipcRenderer.invoke('codiff:getReadingDiff', source),
   getPlanReview: () => ipcRenderer.invoke('codiff:getPlanReview'),
   getRepositoryHistory: (limit, source) =>
     ipcRenderer.invoke('codiff:getRepositoryHistory', limit, source),

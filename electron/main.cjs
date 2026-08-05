@@ -36,6 +36,7 @@ const { readKeyboardLayout, watchKeyboardLayout } = require('./keyboard-layout.c
 const { diagnoseWalkthroughMismatch } = require('./walkthrough-diagnosis.cjs');
 const { readCommitMessageReply } = require('./walkthrough-commit-message.cjs');
 const { normalizePiModel } = require('./pi.cjs');
+const { MEAT_NOT_FOUND_CODE, runMeat } = require('./meat.cjs');
 const {
   detectInitialAgentBackend,
   getAgent,
@@ -188,6 +189,26 @@ const readRepositoryStateWithConfig = (repositoryPath, source) =>
   readRepositoryState(repositoryPath, source, {
     showWhitespace: config.settings.showWhitespace,
   });
+
+/**
+ * Concatenate every non-binary section patch into one valid multi-file unified
+ * diff, the input format `meat` expects on stdin.
+ * @param {ReadonlyArray<import('../core/types.ts').ChangedFile>} files
+ * @returns {string}
+ */
+const joinRepositoryPatches = (files) => {
+  const patches = [];
+  for (const file of files) {
+    for (const section of file.sections) {
+      if (section.binary || section.patch.trim().length === 0) {
+        continue;
+      }
+
+      patches.push(section.patch.endsWith('\n') ? section.patch : `${section.patch}\n`);
+    }
+  }
+  return patches.join('');
+};
 
 /** @param {string} repositoryPath @param {CodiffLaunchOptions} launchOptions */
 const readInitialRepositoryStateWithConfig = (repositoryPath, launchOptions) =>
@@ -1700,6 +1721,54 @@ ipcMain.handle('codiff:getNarrativeWalkthrough', async (event, source, options) 
     return result;
   } catch (error) {
     return {
+      reason: error instanceof Error ? error.message : String(error),
+      status: 'unavailable',
+    };
+  }
+});
+
+ipcMain.handle('codiff:getReadingDiff', async (event, source) => {
+  const launchOptions = windowLaunchOptions.get(event.sender.id);
+
+  try {
+    const repositoryPath = windowRepositories.get(event.sender.id) || getLaunchPath();
+    const state = await readRepositoryStateWithConfig(
+      repositoryPath,
+      source || launchOptions?.source,
+    );
+    const diffText = joinRepositoryPatches(state.files);
+    if (!diffText) {
+      return {
+        reason: 'There are no changes to abridge.',
+        status: 'unavailable',
+      };
+    }
+
+    const fileCount = state.files.length;
+    const result = await runMeat(
+      state.root,
+      diffText,
+      `meat timed out while abridging ${fileCount} file${fileCount === 1 ? '' : 's'}. Large diffs can take several minutes; running it again reuses meat's cache under ~/.meat.`,
+      {
+        binaryPath: config.settings.meat.binaryPath,
+        model: config.settings.meat.model,
+      },
+    );
+    return {
+      readingDiff: {
+        elision: result.elision,
+        generatedAt: Date.now(),
+        smartDiff: result.smartDiff,
+        summary: result.summary,
+      },
+      status: 'ready',
+    };
+  } catch (error) {
+    return {
+      code:
+        error && typeof error === 'object' && 'code' in error && error.code === MEAT_NOT_FOUND_CODE
+          ? MEAT_NOT_FOUND_CODE
+          : undefined,
       reason: error instanceof Error ? error.message : String(error),
       status: 'unavailable',
     };

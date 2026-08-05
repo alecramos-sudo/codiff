@@ -106,6 +106,7 @@ test('app commands register the complete command set and delegate dynamic action
     'open-folder',
     'sidebar-tree',
     'sidebar-history',
+    'sidebar-reading',
     'sidebar-walkthrough',
     'copy-comments',
     'copy-comments-and-close',

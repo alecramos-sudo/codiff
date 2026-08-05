@@ -1,4 +1,5 @@
 import { ArrowSquareOutIcon as ArrowSquareOut } from '@phosphor-icons/react/ArrowSquareOut';
+import { BookOpenTextIcon as BookOpenText } from '@phosphor-icons/react/BookOpenText';
 import { ClockCounterClockwiseIcon as ClockCounterClockwise } from '@phosphor-icons/react/ClockCounterClockwise';
 import { PathIcon as Path } from '@phosphor-icons/react/Path';
 import { TreeStructureIcon as TreeStructure } from '@phosphor-icons/react/TreeStructure';
@@ -22,6 +23,7 @@ import {
   WalkthroughOutdatedBanner,
 } from './app/components/Panels.tsx';
 import { PlanEditorView } from './app/components/PlanEditorView.tsx';
+import { ReadingDiffView } from './app/components/ReadingDiffView.tsx';
 import { ReviewCodeView, type ReviewDiffBlock } from './app/components/ReviewCodeView.tsx';
 import { ReviewTopBar, type ReviewModeItem } from './app/components/ReviewTopBar.tsx';
 import { Sidebar } from './app/components/Sidebar.tsx';
@@ -34,6 +36,7 @@ import { WalkthroughDiffSurface } from './app/components/walkthrough/Walkthrough
 import { WalkthroughProgress } from './app/components/walkthrough/WalkthroughProgress.tsx';
 import { useAppCommands } from './app/hooks/useAppCommands.ts';
 import { useAppKeyboardShortcuts } from './app/hooks/useAppKeyboardShortcuts.ts';
+import { useAppReadingDiff } from './app/hooks/useAppReadingDiff.ts';
 import { useAppReviewComments } from './app/hooks/useAppReviewComments.ts';
 import { useAppWalkthrough } from './app/hooks/useAppWalkthrough.ts';
 import { useDiffSearch } from './app/hooks/useDiffSearch.ts';
@@ -330,6 +333,21 @@ export default function App() {
     stateGenerationRef,
     stateRef,
   });
+  const { loadReadingDiff, readingDiff, readingDiffError, readingDiffLoading } = useAppReadingDiff({
+    isReadingModeActive: sidebarMode === 'reading',
+    state,
+    stateRef,
+  });
+  // `settings.meat.autoPreprocess` warms the abridged diff in the background so
+  // that switching into reading mode is instant. The load is a no-op once the
+  // current diff has already been abridged.
+  useEffect(() => {
+    if (!preferences.meat.autoPreprocess || !state || state.files.length === 0) {
+      return;
+    }
+
+    loadReadingDiff(state.source);
+  }, [loadReadingDiff, preferences.meat.autoPreprocess, state]);
   const [hunkNavigation, setHunkNavigation] = useState<{
     direction: 1 | -1;
     request: number;
@@ -1780,6 +1798,11 @@ export default function App() {
       value: 'walkthrough',
     },
     {
+      icon: <BookOpenText aria-hidden size={14} weight="bold" />,
+      label: 'Reading',
+      value: 'reading',
+    },
+    {
       icon: <TreeStructure aria-hidden size={14} weight="bold" />,
       label: 'Tree',
       value: 'tree',
@@ -2006,6 +2029,14 @@ export default function App() {
               )}
             </div>
           </div>
+        ) : sidebarMode === 'reading' ? (
+          <ReadingDiffView
+            error={readingDiffError}
+            loading={readingDiffLoading}
+            readingDiff={readingDiff}
+            reviewProps={commonReviewProps}
+            state={state}
+          />
         ) : visibleFiles.length === 0 ? (
           <div className="empty-state">
             <div className="empty-panel squircle">

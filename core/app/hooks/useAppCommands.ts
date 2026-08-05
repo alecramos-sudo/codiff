@@ -95,6 +95,11 @@ export function useAppCommands({
         title: 'Show History',
       }),
       registry.register({
+        execute: () => changeSidebarMode('reading'),
+        id: 'sidebar-reading',
+        title: 'Show Reading Diff',
+      }),
+      registry.register({
         execute: () => changeSidebarMode('walkthrough'),
         id: 'sidebar-walkthrough',
         title: 'Show Walkthrough',
