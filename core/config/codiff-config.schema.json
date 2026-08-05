@@ -63,6 +63,33 @@
           "default": "",
           "description": "The last repository opened by Codiff when no path was explicitly provided."
         },
+        "meat": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {
+            "autoPreprocess": false,
+            "binaryPath": "",
+            "model": ""
+          },
+          "description": "Settings for the meat CLI (meat.dev), which abridges diffs into a 'reading diff'. Install with `go install meat.dev/cmd/meat@latest`.",
+          "properties": {
+            "autoPreprocess": {
+              "type": "boolean",
+              "default": false,
+              "description": "Generate the reading diff in the background as soon as a review opens, so it is ready before switching to Reading mode. Uses API tokens for every reviewed diff."
+            },
+            "binaryPath": {
+              "type": "string",
+              "default": "",
+              "description": "Absolute path to the meat binary. Leave empty to search PATH, ~/go/bin, ~/.local/bin, /opt/homebrew/bin, and /usr/local/bin."
+            },
+            "model": {
+              "type": "string",
+              "default": "",
+              "description": "Model passed to meat via -model. Leave empty to use meat's default ($MEAT_MODEL or its built-in default)."
+            }
+          }
+        },
         "openAIModel": {
           "type": "string",
           "default": "gpt-5.6-terra",

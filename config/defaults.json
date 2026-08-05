@@ -9,6 +9,11 @@
     "diffStyle": "split",
     "editorCommand": "",
     "lastRepositoryPath": "",
+    "meat": {
+      "autoPreprocess": false,
+      "binaryPath": "",
+      "model": ""
+    },
     "openAIModel": "gpt-5.6-terra",
     "opencodeModel": "opencode-default",
     "piModel": "pi-default",

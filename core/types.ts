@@ -753,6 +753,11 @@ export type CodiffPreferences = {
   diffStyle: CodiffDiffStyle;
   editorCommand: string;
   lastRepositoryPath: string;
+  meat: {
+    autoPreprocess: boolean;
+    binaryPath: string;
+    model: string;
+  };
   openAIModel: string;
   opencodeModel: string;
   piModel: string;

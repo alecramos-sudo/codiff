@@ -2,6 +2,12 @@ export type CodiffDiffStyle = 'split' | 'unified';
 export type CodiffTheme = 'system' | 'light' | 'dark';
 export type CodiffAgentBackend = 'codex' | 'claude' | 'opencode' | 'pi';
 
+export type CodiffMeatSettings = {
+  autoPreprocess: boolean;
+  binaryPath: string;
+  model: string;
+};
+
 export type CodiffSettings = {
   agentBackend: CodiffAgentBackend;
   checkForUpdates: boolean;
@@ -12,6 +18,7 @@ export type CodiffSettings = {
   diffStyle: CodiffDiffStyle;
   editorCommand: string;
   lastRepositoryPath: string;
+  meat: CodiffMeatSettings;
   openAIModel: string;
   opencodeModel: string;
   piModel: string;

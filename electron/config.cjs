@@ -30,7 +30,10 @@ const CODE_FONT_SIZE_MIN = 10;
 /** @returns {CodiffConfig} */
 const createDefaultConfig = () => ({
   keymap: { ...defaultConfigTemplate.keymap },
-  settings: { ...defaultConfigTemplate.settings },
+  settings: {
+    ...defaultConfigTemplate.settings,
+    meat: { ...defaultConfigTemplate.settings.meat },
+  },
 });
 
 const getConfigDir = () => join(homedir(), '.codiff');
@@ -176,6 +179,24 @@ const normalizeLastRepositoryPath = (path) =>
   typeof path === 'string' && path.length > 0 ? path : '';
 
 /**
+ * Merge a partial meat settings object on top of defaults. Always constructs a
+ * fresh object so defaults are never mutated through a shared reference.
+ * @param {unknown} raw
+ * @param {import('../core/config/types.ts').CodiffMeatSettings} defaults
+ * @returns {import('../core/config/types.ts').CodiffMeatSettings}
+ */
+const normalizeMeatSettings = (raw, defaults) => {
+  const meat =
+    typeof raw === 'object' && raw !== null ? /** @type {Record<string, unknown>} */ (raw) : {};
+  return {
+    autoPreprocess:
+      typeof meat.autoPreprocess === 'boolean' ? meat.autoPreprocess : defaults.autoPreprocess,
+    binaryPath: typeof meat.binaryPath === 'string' ? meat.binaryPath.trim() : defaults.binaryPath,
+    model: typeof meat.model === 'string' ? meat.model.trim() : defaults.model,
+  };
+};
+
+/**
  * Accept a single combo string or a non-empty list of combo strings.
  * @param {unknown} binding
  * @param {import('../core/config/types.ts').KeyComboBinding} fallback
@@ -290,6 +311,7 @@ const mergeConfig = (raw) => {
           ? rawSettings.editorCommand
           : defaults.settings.editorCommand,
       lastRepositoryPath: normalizeLastRepositoryPath(rawSettings.lastRepositoryPath),
+      meat: normalizeMeatSettings(rawSettings.meat, defaults.settings.meat),
       openAIModel:
         typeof rawSettings.openAIModel === 'string'
           ? rawSettings.openAIModel
