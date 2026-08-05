@@ -14,7 +14,15 @@
 
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
-import { closeSync, existsSync, fstatSync, openSync, readSync, readdirSync } from 'node:fs';
+import {
+  closeSync,
+  existsSync,
+  fstatSync,
+  openSync,
+  readSync,
+  readdirSync,
+  realpathSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -51,13 +59,70 @@ const getCodiffCommand = () => {
     return { args: [], command: appCli };
   }
 
+  // Installed skill copies run outside the app bundle, and agent harness
+  // shells may lack the brew shim on PATH, so probe standard install
+  // locations before falling back to PATH lookup.
+  for (const path of [
+    ...(process.platform === 'darwin'
+      ? [
+          '/Applications/Codiff.app/Contents/Resources/app/bin/codiff-app',
+          join(homedir(), 'Applications/Codiff.app/Contents/Resources/app/bin/codiff-app'),
+        ]
+      : []),
+    '/opt/homebrew/bin/codiff',
+    '/usr/local/bin/codiff',
+    join(homedir(), '.local/bin/codiff'),
+  ]) {
+    if (existsSync(path)) {
+      return { args: [], command: path };
+    }
+  }
+
   return { args: [], command: 'codiff' };
 };
 
-const getShareCommand = () =>
-  process.env.CODIFF_SHARE_COMMAND
-    ? { args: [], command: process.env.CODIFF_SHARE_COMMAND }
-    : { args: [join(codiffRoot, 'bin/share-codiff.mjs')], command: process.execPath };
+// Resolve the Codiff installation root for bundled resources (bin/codiff.js,
+// bin/share-codiff.mjs, electron/*.cjs). Installed skill copies live outside
+// the app bundle, so derive the root from the resolved CLI when the relative
+// lookup misses.
+const getResourceRoot = () => {
+  if (existsSync(join(codiffRoot, 'bin/codiff.js'))) {
+    return codiffRoot;
+  }
+
+  try {
+    const resolved = realpathSync(getCodiffCommand().command);
+    const marker = '.app/Contents/Resources/app';
+    const index = resolved.lastIndexOf(marker);
+    if (index !== -1) {
+      return resolved.slice(0, index + marker.length);
+    }
+    const root = resolve(dirname(resolved), '..');
+    if (existsSync(join(root, 'bin/codiff.js'))) {
+      return root;
+    }
+  } catch {
+    // Fall through when the CLI could not be resolved.
+  }
+
+  return null;
+};
+
+const getShareCommand = () => {
+  if (process.env.CODIFF_SHARE_COMMAND) {
+    return { args: [], command: process.env.CODIFF_SHARE_COMMAND };
+  }
+
+  const shareEntry = join(getResourceRoot() ?? codiffRoot, 'bin/share-codiff.mjs');
+  if (!existsSync(shareEntry)) {
+    process.stderr.write(
+      'open-codiff: could not locate bin/share-codiff.mjs in a Codiff installation. Install the Codiff app or set CODIFF_SHARE_COMMAND.\n',
+    );
+    process.exit(1);
+  }
+
+  return { args: [shareEntry], command: process.execPath };
+};
 
 const getClaudeHome = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
 
@@ -192,7 +257,14 @@ if (rawArgs[0] === '--resolve-plan-comments') {
     process.exit(1);
   }
   const require = createRequire(import.meta.url);
-  const { resolvePlanReviewThreadsAtPath } = require(join(codiffRoot, 'electron/plan-review.cjs'));
+  const planReviewPath = join(getResourceRoot() ?? codiffRoot, 'electron/plan-review.cjs');
+  if (!existsSync(planReviewPath)) {
+    process.stderr.write(
+      'open-codiff: could not locate electron/plan-review.cjs in a Codiff installation. Install the Codiff app or set CODIFF_COMMAND to its bundled CLI.\n',
+    );
+    process.exit(1);
+  }
+  const { resolvePlanReviewThreadsAtPath } = require(planReviewPath);
   try {
     const { missingIds, resolvedIds } = await resolvePlanReviewThreadsAtPath(
       reviewPath,
@@ -212,7 +284,7 @@ if (rawArgs[0] === '--resolve-plan-comments') {
 // `--guide`: print Codiff's current walkthrough authoring guide and exit. The
 // guidance lives in Codiff (not this skill), so it stays current across updates.
 if (rawArgs.includes('--guide')) {
-  const binEntry = join(codiffRoot, 'bin/codiff.js');
+  const binEntry = join(getResourceRoot() ?? codiffRoot, 'bin/codiff.js');
   const guide = existsSync(binEntry)
     ? { args: [binEntry, '--walkthrough-guide'], command: process.execPath }
     : (() => {
