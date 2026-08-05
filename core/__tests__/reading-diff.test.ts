@@ -111,6 +111,25 @@ test('keeps same-path blocks distinct for staged plus unstaged changes', () => {
   );
 });
 
+test('regenerated equal-length content changes the fingerprint', () => {
+  // Switching models regenerates the abridgment; the renderer's parsed-diff
+  // cache must not serve the previous content for an equal-length patch.
+  const abridge = (line: string) =>
+    parseReadingDiffFiles(
+      {
+        ...readingDiff,
+        smartDiff: `diff --git a/src/app.ts b/src/app.ts\n--- a/src/app.ts\n+++ b/src/app.ts\n@@ -1,4 +1,4 @@\n+${line}\n`,
+      },
+      state,
+    )[0];
+
+  const first = abridge('const value = 1;');
+  const second = abridge('const other = 2;');
+  expect(first.sections[0].patch.length).toBe(second.sections[0].patch.length);
+  expect(first.fingerprint).not.toBe(second.fingerprint);
+  expect(first.sections[0].summary?.fingerprint).not.toBe(second.sections[0].summary?.fingerprint);
+});
+
 test('reads quoted and renamed paths out of the diff header', () => {
   const files = parseReadingDiffFiles(
     {

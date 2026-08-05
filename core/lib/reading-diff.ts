@@ -62,15 +62,26 @@ const splitDiffGitHeader = (line: string) => {
 const stripGitDiffPrefix = (path: string) =>
   path.startsWith('a/') || path.startsWith('b/') ? path.slice(2) : path;
 
+/** FNV-1a over the patch text, so equal-length regenerations do not collide. */
+const hashPatch = (patch: string) => {
+  let hash = 0x81_1c_9d_c5;
+  for (let index = 0; index < patch.length; index++) {
+    hash ^= patch.codePointAt(index) ?? 0;
+    hash = Math.imul(hash, 0x01_00_01_93);
+  }
+  return (hash >>> 0).toString(16);
+};
+
 /**
- * A block-index + patch-length + path signature. The parsed-diff cache is keyed
- * by the file fingerprint and the section id, so a reading-diff file must never
- * reuse the fingerprint of the full-diff file it abridges — and a path that
+ * A block-index + patch-content + path signature. The parsed-diff cache is
+ * keyed by the file fingerprint and the section id, so a reading-diff file must
+ * never reuse the fingerprint of the full-diff file it abridges, a path that
  * appears twice in the smart diff (staged plus unstaged changes) must not reuse
- * the signature of its sibling block.
+ * the signature of its sibling block, and a regenerated abridgment (new model,
+ * new meat run) with different content must not reuse the previous signature.
  */
 const readingSignature = (index: number, path: string, patch: string) =>
-  `reading:${index}:${patch.length}:${path.length}:${path}`;
+  `reading:${index}:${patch.length}:${hashPatch(patch)}:${path}`;
 
 /**
  * Split a meat `smartDiff` into one synthetic `ChangedFile` per file so the
