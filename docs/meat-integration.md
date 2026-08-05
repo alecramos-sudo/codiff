@@ -133,3 +133,27 @@ leads from reading `~/.agents/skills/codiff/scripts/open-codiff.mjs`:
 5. Reproduce and fix the fails-to-open launcher issue (see notes above).
 6. Update the local `codiff` and `coding` skills; keep `upstream/main` merges
    in mind — isolate the meat code (own dir, minimal touches to shared files).
+
+## Status (2026-08-06, branch t3code/project-buildout)
+
+Built and verified in this session:
+
+- `meat -json` observed schema (differs from the inferred design above): flat
+  `{smart_diff, summary, elision, input_tokens, output_tokens}`. `smart_diff`
+  is unified-diff text whose `@@` headers keep the original full-diff line
+  counts and whose elided code appears as `...` placeholder lines; wholly
+  elided files are absent.
+- `electron/meat.cjs` runner (stdin pipe, login-shell env, not-found UX),
+  `settings.meat` config block ({autoPreprocess, binaryPath, model}), the
+  `codiff:getReadingDiff` IPC handler, `core/lib/reading-diff.ts` parser, and
+  a fourth "Reading" review mode (segmented control + `sidebar-reading`
+  command). Synthetic sections are read-only with content-hashed fingerprints.
+- The "fails to open" launcher bug: installed skill copies fell back to a bare
+  `codiff` PATH lookup that breaks in non-login harness shells. All four
+  shipped launchers now probe install locations and resolve bundled resources
+  via `getResourceRoot()`; the fix is deployed to `~/.agents/skills/codiff`.
+- Adversarially reviewed by codex (3 rounds, final VERDICT: APPROVED) and
+  verified live in the built app (happy path, error path, sidebar scroll).
+
+Remaining from the checklist: update the local `codiff`/`coding` skill flows
+to pre-process reviews through meat (item 6).
