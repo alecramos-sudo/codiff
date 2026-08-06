@@ -140,14 +140,20 @@ module.exports = {
     ],
     name: 'Codiff',
     ...(osxNotarize ? { osxNotarize } : {}),
-    osxSign: {
-      continueOnError: false,
-      hardenedRuntime: true,
-      identity: process.env.APPLE_SIGNING_IDENTITY,
-      optionsForFile: () => ({
-        entitlements: entitlementsPath,
-      }),
-    },
+    // Sign only when an identity is provided, mirroring osxNotarize above, so
+    // local fork builds can package unsigned and be ad-hoc signed afterwards.
+    ...(process.env.APPLE_SIGNING_IDENTITY
+      ? {
+          osxSign: {
+            continueOnError: false,
+            hardenedRuntime: true,
+            identity: process.env.APPLE_SIGNING_IDENTITY,
+            optionsForFile: () => ({
+              entitlements: entitlementsPath,
+            }),
+          },
+        }
+      : {}),
     protocols: [
       {
         name: 'Codiff',
