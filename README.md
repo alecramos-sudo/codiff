@@ -113,7 +113,7 @@ The command bar includes actions for common review workflows:
 
 - Focus File Filter
 - Find in Diffs
-- Show File Tree, Show History, and Show Walkthrough
+- Show File Tree, Show History, Show Walkthrough, and Show Reading Diff
 - Copy Review Comments
 - Copy Review Comments and Close
 - Toggle Viewed for the currently selected file
