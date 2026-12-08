@@ -47,7 +47,7 @@ const getFingerprint = (value) => createHash('sha256').update(value).digest('hex
 
 /** @param {string} email */
 const getGravatarHash = (email) =>
-  createHash('md5').update(email.trim().toLowerCase()).digest('hex');
+  createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
 
 /**
  * @param {string} repoPath
